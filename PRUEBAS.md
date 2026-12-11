@@ -2,7 +2,7 @@
 
 Trazabilidad de las pruebas realizadas, las recomendadas y las que aún no se han hecho, contra la especificación inicial (`proyecto_final_spring_boot_r2_coworkhub.md`).
 
-**Resumen:** 23 pruebas automatizadas en verde + verificaciones manuales contra Aiven MySQL. Los 14 escenarios de aceptación del MD §7 están cubiertos (algunos parcialmente, ver §5). Pendientes principales: colección Postman manual, frontend, build Docker y smoke test en Render.
+**Resumen:** 23 pruebas automatizadas en verde + verificaciones manuales contra Aiven MySQL. Los 14 escenarios de aceptación del MD §7 están cubiertos por los tests automáticos y por la colección Postman ejecutada con Newman (M8). Pendientes principales: bordes sin test (§5, prioridad media/baja), frontend, build Docker y smoke test en Render.
 
 ## 1. Cómo ejecutar las pruebas automatizadas
 
@@ -98,16 +98,13 @@ Trazabilidad de las pruebas realizadas, las recomendadas y las que aún no se ha
 | M5 | Export de `docs/openapi.json` desde la app corriendo (33 KB) | ✅ |
 | M6 | Validación sintáctica YAML de `docker-compose.yml` y `render.yaml` (SnakeYAML) | ✅ (sin Docker en la máquina) |
 | M7 | Escaneo de secretos en archivos versionados (patrones de credenciales Aiven) | ✅ 0 coincidencias |
+| M8 | Colección Postman (`postman/coworkhub.postman_collection.json`, 39 requests: Auth, catálogos, miembros, disponibilidad y escenarios E01–E14) ejecutada con **Newman** (`npx -y newman run … --bail`) contra la app real en **Aiven MySQL** recién sembrada | ✅ **78/78 assertions en verde**, 0 fallos (35 s). Cierra lo parcial: E01 con 2 ítems distintos (`servicesCost=13.00`), E05 con inicio ≥30 h y cargo 0, E06 con cargo 25.00 sobre `roomCost` 50.00 (plan de setup con 0 h incluidas, creado por la propia colección), E07 a +90 min → `409 RN-08`, E11 exacto de sala. Salvedades: E07 exige `now+90 min` dentro del horario de la sede (se corrió ~18:45); E13 prueba el efecto HTTP secuencial (`201`+`409`), no simultaneidad — esa cobertura sigue en `BookingApiTest` |
 
 ## 5. Pruebas recomendadas y NO realizadas todavía
 
 ### Prioridad alta (entregable / aceptación)
 
-1. **Colección Postman/Insomnia con los 14 escenarios** ejecutada contra la app (local o Aiven) — hoy los escenarios están probados por tests automáticos, pero el entregable pide la colección. Al crearla, completar lo parcial:
-   - Escenario 1 con **2 servicios distintos** en una reserva (el test usa 1 servicio × cantidad 2).
-   - Escenario 5 con **30 h exactas** (el test fijo usa 26 h, mismo tramo ≥24 h).
-   - Escenario 11 exacto: **eliminar una SALA con reservas** → `409` (hoy se prueba la sede).
-   - Escenario 13 a nivel **HTTP** y contra **MySQL/Aiven** (hoy: servicio sobre H2).
+1. ~~**Colección Postman/Insomnia con los 14 escenarios**~~ ✅ **Realizada** (M8): E01 con 2 servicios distintos, E05 con ≥30 h, E11 exacto de sala y E13 a nivel HTTP contra MySQL/Aiven (secuencial; la simultaneidad real sigue cubierta en `BookingApiTest`).
 2. **Build Docker real** (`docker build`, `docker compose up`) y *smoke test* del contenedor — en esta máquina no hay Docker; el `Dockerfile` solo está validado estáticamente.
 3. **Despliegue en Render** + smoke test público (health, Swagger, login) — `render.yaml` está listo, falta ejecutarlo.
 4. **Frontend**: pruebas de humo/E2E de las pantallas y del flujo login → reservar (cuando exista UI).
@@ -136,5 +133,5 @@ Trazabilidad de las pruebas realizadas, las recomendadas y las que aún no se ha
 ## 6. Resultado actual
 
 - `./mvnw test` → **23/23 en verde** (`BUILD SUCCESS`).
-- Los 14 escenarios de aceptación tienen cobertura automática, con los matices *parciales* marcados en §3/§5.
-- Lo manual pendiente no bloquea el backend, pero sí el entregable completo: colección, frontend, build Docker y despliegue.
+- Los 14 escenarios de aceptación tienen cobertura automática y de colección Postman (Newman contra Aiven: 39 requests, 78/78 assertions).
+- Lo manual pendiente no bloquea el backend, pero sí el entregable completo: frontend, build Docker y despliegue (además de los bordes de §5).

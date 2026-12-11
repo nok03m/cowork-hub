@@ -3,7 +3,7 @@
 Aplicación web para la gestión de una red de coworking: sedes, salas, equipamiento, planes de membresía, miembros, disponibilidad y reservas con control de horas, costo, cancelación y roles.
 
 **Trabajo:** individual — Lopez Andres
-**Estado:** backend completo (módulos 01–08 del curso). Frontend y colección Postman pendientes — ver [`PENDIENTES.md`](PENDIENTES.md).
+**Estado:** backend completo (módulos 01–08 del curso) y colección Postman verificada. Frontend pendiente — ver [`PENDIENTES.md`](PENDIENTES.md).
 
 ## Tecnologías
 
@@ -148,6 +148,20 @@ Datos seed: 2 sedes · 6 salas (1 inactiva, con equipamiento) · 4 equipamientos
 - OpenAPI JSON: <http://localhost:8080/v3/api-docs> · exportado en [`docs/openapi.json`](docs/openapi.json)
 - Grupos: `auth`, `catalogs`, `members`, `bookings`, `platform`. Botón **Authorize** con el token de `/auth/login`.
 
+## Colección Postman (escenarios de aceptación)
+
+Archivos en [`postman/`](postman/): `coworkhub.postman_collection.json` (v2.1, carpetas `00 Auth` … `04 Reservas y escenarios E01-E14`, 39 requests con assertions de status y `codigo`), `coworkhub-local.postman_environment.json` (`{{baseUrl}}` y tokens `{{tokenAdmin}}`, `{{tokenRecepcion}}`, `{{tokenAna}}`, `{{tokenLuis}}`, que se cargan al correr los logins) y `generate-collection.mjs` (fuente que regenera ambos JSON: `node postman/generate-collection.mjs`).
+
+Antes de correrla: reiniciar la app (con `DB_DDL_AUTO=create` los datos seed quedan relativos a `CURDATE()`) y ejecutar las carpetas en orden; varios escenarios encadenan crear → capturar el id → actuar. Dos salvedades: **E07** (cancelar con <2 h) exige correrla cuando `now+90 min` cae dentro del horario de la sede 1 (07:00–21:00), y **E13** es secuencial por HTTP (`201` + `409`); la concurrencia real con bloqueo pesimista está cubierta por `BookingApiTest`.
+
+GUI: importar colección y entorno en Postman y usar *Run collection*. CLI (Newman, sin instalar globalmente):
+
+```powershell
+npx -y newman run postman/coworkhub.postman_collection.json -e postman/coworkhub-local.postman_environment.json --bail
+```
+
+Verificada contra la app real en Aiven: 39/39 requests y 78/78 assertions en verde (detalle en [`PRUEBAS.md`](PRUEBAS.md) M8).
+
 ## Endpoints (resumen)
 
 | Grupo | Rutas |
@@ -175,6 +189,7 @@ src/main/java/com/coworkhub/
 └── persistence/    # entidades JPA y repositorios
 src/main/resources/ # application.properties, import.sql (seed obligatorio)
 docs/openapi.json
+postman/              # colección v2.1 + entorno + generador (node)
 Dockerfile · docker-compose.yml · render.yaml
 ```
 
@@ -186,4 +201,5 @@ GitFlow en inglés, *conventional commits*, trabajo individual (merge directo a 
 
 - `./mvnw test` → **23 tests en verde** (catálogos/miembros, reservas incl. concurrencia, cancelación con reloj fijo, seguridad JWT y Swagger).
 - Arranques reales contra **Aiven MySQL** verificados: pool con `sslMode=REQUIRED`, conteos seed exactos (2/6/4/3/3/5/4/15), login admin → `GET /api/sedes`, sin token 401, MEMBER creando sede 403.
+- Colección Postman (39 requests, escenarios E01–E14) ejecutada con Newman contra Aiven: **78/78 assertions en verde**.
 - Detalle de lo hecho, escenarios de aceptación cubiertos y lo que falta: [`PENDIENTES.md`](PENDIENTES.md).
