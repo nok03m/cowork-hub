@@ -1,0 +1,43 @@
+# Local development stack (spec option B): MySQL 8.4 + backend.
+# The primary database for this project is Aiven MySQL; to use it instead,
+# run the backend directly (see README) or override DB_URL/DB_USERNAME/
+# DB_PASSWORD in the app environment below.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: coworkhub-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: coworkhub
+      MYSQL_USER: coworkhub
+      MYSQL_PASSWORD: coworkhub
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - coworkhub-datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "coworkhub", "-pcoworkhub"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    container_name: coworkhub-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      DB_URL: jdbc:mysql://mysql:3306/coworkhub
+      DB_USERNAME: coworkhub
+      DB_PASSWORD: coworkhub
+      DB_DDL_AUTO: create
+      JWT_SECRET: ${JWT_SECRET:-coworkhub-local-dev-secret-change-me}
+    ports:
+      - "8080:8080"
+
+volumes:
+  coworkhub-datos:
