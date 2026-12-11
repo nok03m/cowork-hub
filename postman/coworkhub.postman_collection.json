@@ -1,0 +1,1589 @@
+{
+  "info": {
+    "_postman_id": "8c8283f0-457c-4d05-8564-2c111a89c9da",
+    "name": "CoWorkHub API — Escenarios de aceptacion (MD s.7)",
+    "description": "Coleccion de los 14 escenarios de aceptacion de la spec (carpetas 00-04), con assertions de status y codigo.\n\nANTES DE CORRERLA: reiniciar la app (DB_DDL_AUTO=create + import.sql siembran datos relativos a CURDATE()).\nCorrer en orden: la carpeta 00 deja los tokens bearer en las variables del entorno; varios escenarios encadenan crear -> capturar id -> actuar.\n\nE07 (cancelar con <2 h): su precondicion es que now+90 min (redondeado) caiga dentro del horario de la sede 1 (07:00-21:00); correr temprano en el dia.\nE13: Postman/Newman corren secuencial; E13a/E13b prueban el efecto HTTP (201 + 409). La concurrencia real con bloqueo pesimista esta en BookingApiTest (JUnit).\nE06 usa un plan/miembo creados por la propia carpeta 04 (Setup) para que roomCost sea > 0 y el cargo del 50% sea verificable.\n\nCorrelacion CLI: npx -y newman run postman/coworkhub.postman_collection.json -e postman/coworkhub-local.postman_environment.json --bail",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Auth",
+      "item": [
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('respuesta con token guardado en {{tokenAdmin}}', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(j.tokenType).to.eql('Bearer');",
+                  "  pm.environment.set('tokenAdmin', j.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login recepcion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"recepcion\",\n  \"password\": \"recepcion123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('respuesta con token guardado en {{tokenRecepcion}}', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(j.tokenType).to.eql('Bearer');",
+                  "  pm.environment.set('tokenRecepcion', j.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login ana (MEMBER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"member123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('respuesta con token guardado en {{tokenAna}}', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(j.tokenType).to.eql('Bearer');",
+                  "  pm.environment.set('tokenAna', j.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login luis (MEMBER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"luis\",\n  \"password\": \"member123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('respuesta con token guardado en {{tokenLuis}}', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(j.tokenType).to.eql('Bearer');",
+                  "  pm.environment.set('tokenLuis', j.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /auth/perfil (ana)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/perfil",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('perfil de ana con memberId 1', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.username).to.eql('ana');",
+                  "  pm.expect(j.role).to.eql('MEMBER');",
+                  "  pm.expect(j.memberId).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login credenciales invalidas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"incorrecta\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => { pm.response.to.have.status(401); });",
+                  "pm.test('codigo UNAUTHORIZED', () => { pm.expect(pm.response.json().codigo).to.eql('UNAUTHORIZED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E10a GET /api/sedes sin token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sedes",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => { pm.response.to.have.status(401); });",
+                  "pm.test('codigo UNAUTHORIZED', () => { pm.expect(pm.response.json().codigo).to.eql('UNAUTHORIZED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E10b GET /api/sedes token alterado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sedes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}alterado"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => { pm.response.to.have.status(401); });",
+                  "pm.test('codigo UNAUTHORIZED', () => { pm.expect(pm.response.json().codigo).to.eql('UNAUTHORIZED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Catalogos",
+      "item": [
+        {
+          "name": "GET /api/sedes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sedes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('al menos 2 sedes del seed', () => { pm.expect(pm.response.json().length).to.be.at.least(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/salas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/salas",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('al menos 6 salas del seed', () => { pm.expect(pm.response.json().length).to.be.at.least(6); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/equipamientos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/equipamientos",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('al menos 4 equipamientos', () => { pm.expect(pm.response.json().length).to.be.at.least(4); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/servicios-adicionales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/servicios-adicionales",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('al menos 3 servicios', () => { pm.expect(pm.response.json().length).to.be.at.least(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/planes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/planes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('al menos 3 planes', () => { pm.expect(pm.response.json().length).to.be.at.least(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E12 POST /api/sedes sin nombre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sedes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"city\": \"Bogota\",\n  \"address\": \"Calle 1\",\n  \"openingTime\": \"07:00:00\",\n  \"closingTime\": \"21:00:00\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => { pm.response.to.have.status(400); });",
+                  "pm.test('codigo VALIDATION_ERROR', () => { pm.expect(pm.response.json().codigo).to.eql('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E11 DELETE /api/salas/1 con reservas",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/salas/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => { pm.response.to.have.status(409); });",
+                  "pm.test('codigo RN-12', () => { pm.expect(pm.response.json().codigo).to.eql('RN-12'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Miembros",
+      "item": [
+        {
+          "name": "E14 GET /api/miembros?estado=SUSPENDED",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/miembros?estado=SUSPENDED",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('solo suspendidos e incluye Carlos (id 4)', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.length).to.be.at.least(1);",
+                  "  pm.expect(j.every(m => m.status === 'SUSPENDED')).to.be.true;",
+                  "  pm.expect(j.map(m => m.id)).to.include(4);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/miembros/1/consumo (ana, mes actual)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/miembros/1/consumo?mes={{currentMonth}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "var d = new Date(); pm.environment.set('currentMonth', d.getFullYear() + '-' + pad(d.getMonth() + 1));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('consumo del mes con horas incluidas del plan Pro (30)', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.memberId).to.eql(1);",
+                  "  pm.expect(j.month).to.eql(pm.environment.get('currentMonth'));",
+                  "  pm.expect(Number(j.includedHours)).to.eql(30);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/miembros/1 propio (ana)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/miembros/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('es Ana Gomez', () => { pm.expect(pm.response.json().fullName).to.eql('Ana Gomez'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/miembros/2 ajeno (ana)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/miembros/2",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => { pm.response.to.have.status(403); });",
+                  "pm.test('codigo FORBIDDEN', () => { pm.expect(pm.response.json().codigo).to.eql('FORBIDDEN'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Disponibilidad",
+      "item": [
+        {
+          "name": "GET /api/disponibilidad sede 1 dia+3 08:00-09:00",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/disponibilidad?sedeId=1&fecha={{fechaDia3}}&horaInicio=08:00:00&horaFin=09:00:00",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "pm.environment.set('fechaDia3', fmtDate(at(3, 0, 0)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('solo salas de la sede 1', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.be.an('array');",
+                  "  pm.expect(j.every(r => r.locationId === 1)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Reservas y escenarios E01-E14",
+      "item": [
+        {
+          "name": "E01 POST /api/reservas sala libre con 2 servicios distintos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":3,\"roomId\":1,\"startTime\":\"{{esc1Start}}\",\"endTime\":\"{{esc1End}}\",\"attendees\":2,\"items\":[{\"serviceId\":1,\"quantity\":2},{\"serviceId\":3,\"quantity\":1}]}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "pm.environment.set('esc1Start', fmt(at(3, 8, 0)));",
+                  "pm.environment.set('esc1End', fmt(at(3, 9, 0)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => { pm.response.to.have.status(201); });",
+                  "pm.test('PENDING con 2 items distintos y servicesCost 13.00 (2x5 + 1x3)', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.status).to.eql('PENDING');",
+                  "  pm.expect(j.items).to.have.lengthOf(2);",
+                  "  pm.expect(new Set(j.items.map(i => i.serviceId)).size).to.eql(2);",
+                  "  pm.expect(Number(j.servicesCost)).to.eql(13);",
+                  "  pm.environment.set('bookingIdEsc1', j.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E02 POST /api/reservas horario cruzado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":3,\"roomId\":1,\"startTime\":\"{{esc1Start}}\",\"endTime\":\"{{esc1End}}\",\"attendees\":2,\"items\":[{\"serviceId\":1,\"quantity\":2},{\"serviceId\":3,\"quantity\":1}]}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "pm.environment.set('esc1Start', fmt(at(3, 8, 0)));",
+                  "pm.environment.set('esc1End', fmt(at(3, 9, 0)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => { pm.response.to.have.status(409); });",
+                  "pm.test('codigo RN-01', () => { pm.expect(pm.response.json().codigo).to.eql('RN-01'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E03 POST /api/reservas pegada 09:00-10:00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":5,\"roomId\":1,\"startTime\":\"{{esc3Start}}\",\"endTime\":\"{{esc3End}}\",\"attendees\":2,\"items\":[]}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "pm.environment.set('esc3Start', fmt(at(3, 9, 0)));",
+                  "pm.environment.set('esc3End', fmt(at(3, 10, 0)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => { pm.response.to.have.status(201); });",
+                  "pm.test('creada y guarda bookingIdEsc3', () => {",
+                  "  pm.environment.set('bookingIdEsc3', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E04a POST /api/reservas 45 minutos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":5,\"roomId\":5,\"startTime\":\"{{esc4Start}}\",\"endTime\":\"{{esc4End}}\",\"attendees\":1,\"items\":[]}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "pm.environment.set('esc4Start', fmt(at(3, 16, 0)));",
+                  "pm.environment.set('esc4End', fmt(at(3, 16, 45)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => { pm.response.to.have.status(409); });",
+                  "pm.test('codigo RN-02', () => { pm.expect(pm.response.json().codigo).to.eql('RN-02'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E04b POST /api/reservas fuera de horario (06:00)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":5,\"roomId\":1,\"startTime\":\"{{esc4bStart}}\",\"endTime\":\"{{esc4bEnd}}\",\"attendees\":1,\"items\":[]}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "pm.environment.set('esc4bStart', fmt(at(3, 6, 0)));",
+                  "pm.environment.set('esc4bEnd', fmt(at(3, 7, 0)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => { pm.response.to.have.status(409); });",
+                  "pm.test('codigo RN-03', () => { pm.expect(pm.response.json().codigo).to.eql('RN-03'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup E06 POST /api/planes sin horas incluidas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/planes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Sin Horas Incluidas\",\n  \"includedHoursPerMonth\": 0,\n  \"overageDiscount\": 0,\n  \"maxActiveBookings\": 5\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => { pm.response.to.have.status(201); });",
+                  "pm.test('guarda planIdEsc6', () => { pm.environment.set('planIdEsc6', pm.response.json().id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup E06 POST /api/miembros para E06",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/miembros",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"documentNumber\":\"9006006006\",\"fullName\":\"Postman Esc6\",\"email\":\"esc6@postman.test\",\"planId\":{{planIdEsc6}},\"username\":\"esc6postman\",\"password\":\"postman123\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => { pm.response.to.have.status(201); });",
+                  "pm.test('guarda memberIdEsc6', () => { pm.environment.set('memberIdEsc6', pm.response.json().id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E06-crear POST /api/reservas a ~5 h (para cancelar al 50%)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":{{memberIdEsc6}},\"roomId\":4,\"startTime\":\"{{esc6Start}}\",\"endTime\":\"{{esc6End}}\",\"attendees\":2,\"items\":[]}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "var now = new Date(); var start = null;",
+                  "for (var d = 0; d < 2 && !start; d++) {",
+                  "  var open = at(d, 8, 0); var close = at(d, 20, 0);",
+                  "  var cand = roundUp30(new Date(now.getTime() + 5 * 3600 * 1000));",
+                  "  if (cand < open) cand = open;",
+                  "  var end = new Date(cand.getTime() + 2 * 3600 * 1000);",
+                  "  if (end <= close && (cand - now) < 24 * 3600 * 1000) start = cand;",
+                  "}",
+                  "var fin = new Date(start.getTime() + 2 * 3600 * 1000);",
+                  "pm.environment.set('esc6Start', fmt(start));",
+                  "pm.environment.set('esc6End', fmt(fin));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => { pm.response.to.have.status(201); });",
+                  "pm.test('roomCost 50.00 (2 h x $25, plan sin horas incluidas)', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(Number(j.roomCost)).to.eql(50);",
+                  "  pm.environment.set('bookingIdEsc6', j.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E06-cancelar a <24 h cobra 50%",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas/{{bookingIdEsc6}}/cancelar",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('CANCELLED con cargo 25.00', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.status).to.eql('CANCELLED');",
+                  "  pm.expect(Number(j.cancellationFee)).to.eql(25);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E05-crear POST /api/reservas a +30 h",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":2,\"roomId\":3,\"startTime\":\"{{esc5Start}}\",\"endTime\":\"{{esc5End}}\",\"attendees\":1,\"items\":[]}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "var s = at(1, 10, 0);",
+                  "if ((s - new Date()) < 30 * 3600 * 1000) s = at(2, 10, 0);",
+                  "var e = new Date(s.getTime() + 3600 * 1000);",
+                  "pm.environment.set('esc5Start', fmt(s));",
+                  "pm.environment.set('esc5End', fmt(e));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => { pm.response.to.have.status(201); });",
+                  "pm.test('guarda bookingIdEsc5', () => { pm.environment.set('bookingIdEsc5', pm.response.json().id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E05-cancelar con >=24 h cobra 0",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas/{{bookingIdEsc5}}/cancelar",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('CANCELLED, cargo 0 e inicio a >=24 h', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.status).to.eql('CANCELLED');",
+                  "  pm.expect(Number(j.cancellationFee)).to.eql(0);",
+                  "  pm.expect(new Date(j.startTime) - new Date()).to.be.at.least(24 * 3600 * 1000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E07-crear POST /api/reservas a +90 min",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":5,\"roomId\":2,\"startTime\":\"{{esc7Start}}\",\"endTime\":\"{{esc7End}}\",\"attendees\":1,\"items\":[]}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "var s = roundUp30(new Date(Date.now() + 90 * 60000));",
+                  "var e = new Date(s.getTime() + 30 * 60000);",
+                  "pm.environment.set('esc7Start', fmt(s));",
+                  "pm.environment.set('esc7End', fmt(e));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => { pm.response.to.have.status(201); });",
+                  "pm.test('inicio entre 1 h y 2 h y guarda bookingIdEsc7', () => {",
+                  "  const j = pm.response.json();",
+                  "  const mins = (new Date(j.startTime) - new Date()) / 60000;",
+                  "  pm.expect(mins).to.be.within(60, 120);",
+                  "  pm.environment.set('bookingIdEsc7', j.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E07-cancelar con <2 h de anticipacion",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas/{{bookingIdEsc7}}/cancelar",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => { pm.response.to.have.status(409); });",
+                  "pm.test('codigo RN-08', () => { pm.expect(pm.response.json().codigo).to.eql('RN-08'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E08 POST /api/reservas/9/confirmar (cancelada)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas/9/confirmar",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => { pm.response.to.have.status(409); });",
+                  "pm.test('codigo RN-09', () => { pm.expect(pm.response.json().codigo).to.eql('RN-09'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E09 GET /api/reservas/3 ajena (ana)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas/3",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => { pm.response.to.have.status(403); });",
+                  "pm.test('codigo FORBIDDEN', () => { pm.expect(pm.response.json().codigo).to.eql('FORBIDDEN'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/reservas/1 propia (ana)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('reserva de Ana', () => { pm.expect(pm.response.json().memberId).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E13a POST /api/reservas (primera de dos identicas)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":3,\"roomId\":2,\"startTime\":\"{{esc13Start}}\",\"endTime\":\"{{esc13End}}\",\"attendees\":1,\"items\":[]}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "pm.environment.set('esc13Start', fmt(at(4, 10, 0)));",
+                  "pm.environment.set('esc13End', fmt(at(4, 11, 0)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => { pm.response.to.have.status(201); });",
+                  "pm.test('guarda bookingIdEsc13', () => { pm.environment.set('bookingIdEsc13', pm.response.json().id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E13b POST /api/reservas (segunda identica, efecto de concurrencia)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":3,\"roomId\":2,\"startTime\":\"{{esc13Start}}\",\"endTime\":\"{{esc13End}}\",\"attendees\":1,\"items\":[]}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n){return String(n).padStart(2,'0');}",
+                  "function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';}",
+                  "function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}",
+                  "function at(days,h,m){var d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m||0,0,0);return d;}",
+                  "function roundUp30(d){var x=new Date(d);x.setSeconds(0,0);var r=x.getMinutes()%30;if(r)x.setMinutes(x.getMinutes()+(30-r));return x;}",
+                  "pm.environment.set('esc13Start', fmt(at(4, 10, 0)));",
+                  "pm.environment.set('esc13End', fmt(at(4, 11, 0)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => { pm.response.to.have.status(409); });",
+                  "pm.test('codigo RN-01', () => { pm.expect(pm.response.json().codigo).to.eql('RN-01'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar feliz: POST /api/reservas/{{bookingIdEsc3}}/confirmar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas/{{bookingIdEsc3}}/confirmar",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => { pm.response.to.have.status(200); });",
+                  "pm.test('queda CONFIRMED', () => { pm.expect(pm.response.json().status).to.eql('CONFIRMED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

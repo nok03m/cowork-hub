@@ -33,19 +33,20 @@ RF-01 catálogos ✅ · RF-02 miembros ✅ · RF-03 disponibilidad ✅ · RF-04/
 | `docs/openapi.json` | ✅ |
 | `README.md` | ✅ (esta fase) |
 | Infra Docker (`Dockerfile`, compose local, `render.yaml`) | ✅ preparado (sin desplegar aún) |
-| Colección Postman/Insomnia (14 escenarios) | ⏳ pendiente |
+| Colección Postman/Insomnia (14 escenarios) | ✅ `postman/coworkhub.postman_collection.json` (v2.1, 39 requests, 78 assertions; verificada con Newman contra Aiven) |
 | Frontend HTML/JS + evidencias de uso | ⏳ pendiente |
 
 ### Verificación acumulada
 
 - `./mvnw test` → **23/23 en verde** (ver tabla de escenarios).
 - Arranques reales contra **Aiven MySQL** (`defaultdb`, SSL REQUIRED): conteos seed exactos, login admin, 401 sin token, 403 MEMBER en catálogos, Swagger UI 302→200.
+- Colección Postman ejecutada con **Newman** contra la app real en Aiven: **39 requests / 78 assertions, 0 fallos** (ver `PRUEBAS.md` M8).
 
 ## Escenarios de aceptación (MD §7)
 
 | # | Escenario | Estado |
 | :--- | :--- | :--- |
-| 1 | Reservar sala libre con 2 servicios → `201` con costo | ✅ automático (`BookingApiTest`, costo e ítems) — la colección lo repetirá con 2 ítems distintos |
+| 1 | Reservar sala libre con 2 servicios → `201` con costo | ✅ automático (`BookingApiTest`) + colección E01 con 2 ítems **distintos** (`servicesCost=13.00`) |
 | 2 | Horario cruzado → `409 RN-01` | ✅ automático |
 | 3 | Pegada 10:00/09:00–10:00 → `201` | ✅ automático |
 | 4 | 45 min o fuera de horario → `409` | ✅ automático (RN-02 / RN-03) |
@@ -55,7 +56,7 @@ RF-01 catálogos ✅ · RF-02 miembros ✅ · RF-03 disponibilidad ✅ · RF-04/
 | 8 | Confirmar una cancelada → `409` | ✅ automático (RN-09) |
 | 9 | Miembro consulta reserva ajena → `403` | ✅ automático (`SecurityApiTest`: miembro ajeno y reserva a nombre de otro) |
 | 10 | Sin token / token alterado → `401` | ✅ automático |
-| 11 | Eliminar sala con reservas → `409` | ✅ implementado (RN-12); automático cubre la sede — falta el caso exacto de sala en la colección |
+| 11 | Eliminar sala con reservas → `409` | ✅ automático cubre la sede (RN-12); colección E11 prueba el caso exacto de sala |
 | 12 | Sede sin nombre → `400` | ✅ automático |
 | 13 | Dos solicitudes simultáneas → una `201`, otra `409` | ✅ automático (servicio, bloqueo pesimista) |
 | 14 | `?estado=SUSPENDED` solo suspendidos | ✅ automático |
@@ -68,11 +69,11 @@ RF-01 catálogos ✅ · RF-02 miembros ✅ · RF-03 disponibilidad ✅ · RF-04/
 - [ ] Guardar el JWT tras login, enviar `Authorization: Bearer`, manejar 401/403 con el cuerpo de error.
 - [ ] Decidir publicación (estáticos junto al backend o servicio separado) y documentar en `README.md` (§Frontend) + evidencias (capturas).
 
-### 2. Colección Postman o Insomnia
+### 2. Colección Postman o Insomnia ✅
 
-- [ ] Carpeta `Auth` (login admin/recepcion/ana, perfil, casos 401) y una por recurso.
-- [ ] Los **14 escenarios** de aceptación como requests guardados (incl. escenario 1 con 2 ítems distintos y el 11 exacto de sala).
-- [ ] Variables de entorno sin secretos reales (tokens vía automatización `{{token}}`); importar/exportar el archivo al repo.
+- [x] Carpeta `00 Auth` (login admin/recepcion/ana/luis, perfil, casos 401) y carpetas por recurso.
+- [x] Los **14 escenarios** como requests `E01`–`E14` con assertions de status y `codigo` (incl. escenario 1 con 2 ítems distintos y el 11 exacto de sala). Salvedades documentadas en la descripción de la colección: E07 exige correrla con `now+90 min` dentro del horario de sede; E13 es secuencial por HTTP (la concurrencia real está en `BookingApiTest`).
+- [x] Entorno `postman/coworkhub-local.postman_environment.json` sin secretos reales (tokens por automatización); generador versionado en `postman/generate-collection.mjs`. Verificada con Newman (39/78 en verde).
 
 ### 3. Despliegue
 
