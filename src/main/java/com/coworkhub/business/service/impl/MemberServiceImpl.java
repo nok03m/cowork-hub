@@ -3,6 +3,7 @@ package com.coworkhub.business.service.impl;
 import com.coworkhub.business.exception.BadRequestException;
 import com.coworkhub.business.exception.BusinessRuleException;
 import com.coworkhub.business.exception.NotFoundException;
+import com.coworkhub.business.security.SecurityUtils;
 import com.coworkhub.business.service.MemberService;
 import com.coworkhub.persistence.entity.Booking;
 import com.coworkhub.persistence.entity.BookingStatus;
@@ -71,6 +72,7 @@ public class MemberServiceImpl implements MemberService {
     @Override
     @Transactional(readOnly = true)
     public MemberResponse getById(Long id) {
+        SecurityUtils.requireOwnMemberData(id);
         return MemberResponse.from(findOrThrow(id));
     }
 
@@ -143,6 +145,7 @@ public class MemberServiceImpl implements MemberService {
     @Override
     @Transactional(readOnly = true)
     public ConsumptionResponse consumption(Long id, String month) {
+        SecurityUtils.requireOwnMemberData(id);
         Member member = findOrThrow(id);
         YearMonth yearMonth;
         try {

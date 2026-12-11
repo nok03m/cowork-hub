@@ -4,6 +4,7 @@ import com.coworkhub.business.service.AdditionalServiceService;
 import com.coworkhub.presentation.dto.AdditionalServiceRequest;
 import com.coworkhub.presentation.dto.AdditionalServiceResponse;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,27 +28,32 @@ public class AdditionalServiceController {
         this.additionalServiceService = additionalServiceService;
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public List<AdditionalServiceResponse> list() {
         return additionalServiceService.list();
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public AdditionalServiceResponse getById(@PathVariable Long id) {
         return additionalServiceService.getById(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<AdditionalServiceResponse> create(@Valid @RequestBody AdditionalServiceRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(additionalServiceService.create(request));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public AdditionalServiceResponse update(@PathVariable Long id,
             @Valid @RequestBody AdditionalServiceRequest request) {
         return additionalServiceService.update(id, request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         additionalServiceService.delete(id);

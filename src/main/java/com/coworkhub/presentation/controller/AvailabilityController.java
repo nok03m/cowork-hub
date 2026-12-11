@@ -3,6 +3,7 @@ package com.coworkhub.presentation.controller;
 import com.coworkhub.business.service.AvailabilityService;
 import com.coworkhub.presentation.dto.RoomResponse;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,6 +23,7 @@ public class AvailabilityController {
         this.availabilityService = availabilityService;
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public List<RoomResponse> findAvailableRooms(@RequestParam Long sedeId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
