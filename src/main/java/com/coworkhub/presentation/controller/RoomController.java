@@ -4,6 +4,7 @@ import com.coworkhub.business.service.RoomService;
 import com.coworkhub.presentation.dto.RoomRequest;
 import com.coworkhub.presentation.dto.RoomResponse;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,26 +29,31 @@ public class RoomController {
         this.roomService = roomService;
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public List<RoomResponse> list(@RequestParam(required = false) Long sedeId) {
         return roomService.list(sedeId);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public RoomResponse getById(@PathVariable Long id) {
         return roomService.getById(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<RoomResponse> create(@Valid @RequestBody RoomRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(roomService.create(request));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public RoomResponse update(@PathVariable Long id, @Valid @RequestBody RoomRequest request) {
         return roomService.update(id, request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         roomService.delete(id);

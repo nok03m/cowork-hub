@@ -2,6 +2,7 @@ package com.coworkhub.business.service.impl;
 
 import com.coworkhub.business.exception.BusinessRuleException;
 import com.coworkhub.business.exception.NotFoundException;
+import com.coworkhub.business.security.SecurityUtils;
 import com.coworkhub.business.service.BookingService;
 import com.coworkhub.persistence.entity.AdditionalService;
 import com.coworkhub.persistence.entity.Booking;
@@ -56,6 +57,7 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingResponse create(BookingCreateRequest request) {
+        SecurityUtils.requireOwnMemberData(request.memberId());
         LocalDateTime now = LocalDateTime.now(clock);
         // Locking the room row serializes concurrent creations for the same room (RN-01).
         Room room = roomRepository.findByIdForUpdate(request.roomId())
@@ -98,12 +100,15 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional(readOnly = true)
     public BookingResponse getById(Long id) {
-        return BookingResponse.from(findOrThrow(id));
+        Booking booking = findOrThrow(id);
+        SecurityUtils.requireOwnMemberData(booking.getMember().getId());
+        return BookingResponse.from(booking);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<BookingResponse> list(Long memberId, Long roomId, LocalDate date, BookingStatus status) {
+        SecurityUtils.requireOwnMemberData(memberId);
         List<Booking> bookings;
         if (status != null) {
             bookings = bookingRepository.findByStatusOrderByStartTimeAsc(status);
@@ -122,6 +127,7 @@ public class BookingServiceImpl implements BookingService {
     @Transactional
     public BookingResponse addItem(Long bookingId, BookingItemRequest request) {
         Booking booking = findOrThrow(bookingId);
+        SecurityUtils.requireOwnMemberData(booking.getMember().getId());
         ensurePending(booking);
         AdditionalService service = additionalServiceRepository.findById(request.serviceId())
                 .orElseThrow(() -> new NotFoundException("AdditionalService", request.serviceId()));
@@ -138,6 +144,7 @@ public class BookingServiceImpl implements BookingService {
     @Transactional
     public BookingResponse removeItem(Long bookingId, Long serviceId) {
         Booking booking = findOrThrow(bookingId);
+        SecurityUtils.requireOwnMemberData(booking.getMember().getId());
         ensurePending(booking);
         BookingItem item = booking.getItems().stream()
                 .filter(i -> i.getAdditionalService().getId().equals(serviceId)).findFirst()
@@ -162,6 +169,7 @@ public class BookingServiceImpl implements BookingService {
     @Transactional
     public BookingResponse cancel(Long id) {
         Booking booking = findOrThrow(id);
+        SecurityUtils.requireOwnMemberData(booking.getMember().getId());
         if (booking.getStatus() != BookingStatus.PENDING && booking.getStatus() != BookingStatus.CONFIRMED) {
             throw new BusinessRuleException("RN-09", "Only a PENDING or CONFIRMED booking can be cancelled");
         }

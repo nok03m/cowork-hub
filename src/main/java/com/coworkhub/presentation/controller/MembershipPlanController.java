@@ -4,6 +4,7 @@ import com.coworkhub.business.service.MembershipPlanService;
 import com.coworkhub.presentation.dto.MembershipPlanRequest;
 import com.coworkhub.presentation.dto.MembershipPlanResponse;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,26 +28,31 @@ public class MembershipPlanController {
         this.planService = planService;
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public List<MembershipPlanResponse> list() {
         return planService.list();
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public MembershipPlanResponse getById(@PathVariable Long id) {
         return planService.getById(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<MembershipPlanResponse> create(@Valid @RequestBody MembershipPlanRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(planService.create(request));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public MembershipPlanResponse update(@PathVariable Long id, @Valid @RequestBody MembershipPlanRequest request) {
         return planService.update(id, request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         planService.delete(id);

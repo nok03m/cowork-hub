@@ -4,6 +4,7 @@ import com.coworkhub.business.service.LocationService;
 import com.coworkhub.presentation.dto.LocationRequest;
 import com.coworkhub.presentation.dto.LocationResponse;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,26 +28,31 @@ public class LocationController {
         this.locationService = locationService;
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public List<LocationResponse> list() {
         return locationService.list();
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public LocationResponse getById(@PathVariable Long id) {
         return locationService.getById(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<LocationResponse> create(@Valid @RequestBody LocationRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(locationService.create(request));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public LocationResponse update(@PathVariable Long id, @Valid @RequestBody LocationRequest request) {
         return locationService.update(id, request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         locationService.delete(id);
